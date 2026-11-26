@@ -74,3 +74,15 @@ A clean summary of recent issues resolved, mobile gaming fixes, and user activit
   - Added a 1-tap `SFX: ON / OFF` toggle button directly in the in-game HUD topbar of `GameSessionHUD.js`.
   - Persisted user preference in `localStorage` (`lazyeye_sound_haptics`).
   - Added an in-game GOAL pill badge on the timer once the daily prescribed minutes milestone is crossed during an active session.
+
+### 10. Offline Session Queue & Auto-Replay on Reconnect
+- **Issue:** While offline banners warned users of disconnected status, failed `/SaveGameRecords` POST requests were not persisted across page reloads or replayed once connectivity returned.
+- **Solution:**
+  - Added `enqueueOfflineRecord()` and `flushOfflineQueue()` in `UserDashboard.js` backed by `localStorage` (`lazyeye_offline_queue`).
+  - Offline or failed session submissions are queued automatically and replayed via `Promise.all` on reconnect (`online` event) or dashboard mount.
+
+### 11. Mobile Touch Ergonomics & Reduced-Motion Accessibility
+- **Issue:** Rapid taps on mobile web triggered double-tap zoom delays, and motion-sensitive users lacked reduced-motion CSS overrides.
+- **Solution:**
+  - Added `touch-action: manipulation` and `-webkit-tap-highlight-color: transparent` on interactive controls in `public/css/modern-theme.css`.
+  - Added `@media (prefers-reduced-motion: reduce)` rules across transitions and animations.
