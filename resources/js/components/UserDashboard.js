@@ -65,10 +65,58 @@ export default class UserDashboard extends React.Component {
 
     handleOnlineStatus = () => {
         this.setState({ isOffline: false, showOnlineRestored: true });
+        this.flushOfflineQueue();
         this.fetchUserData();
         setTimeout(() => {
             this.setState({ showOnlineRestored: false });
         }, 4000);
+    };
+
+    enqueueOfflineRecord = (payload) => {
+        try {
+            const raw = localStorage.getItem('lazyeye_offline_queue');
+            const queue = raw ? JSON.parse(raw) : [];
+            queue.push({ ...payload, queuedAt: Date.now() });
+            localStorage.setItem('lazyeye_offline_queue', JSON.stringify(queue));
+        } catch (e) {}
+    };
+
+    flushOfflineQueue = () => {
+        try {
+            const raw = localStorage.getItem('lazyeye_offline_queue');
+            const queue = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(queue) || queue.length === 0) return;
+
+            const token = $('meta[name="csrf-token"]').attr('content');
+            const remaining = [];
+            const requests = queue.map(item => {
+                const { queuedAt, ...payload } = item;
+                return new Promise(resolve => {
+                    $.ajax({
+                        url: "/SaveGameRecords",
+                        type: "post",
+                        headers: { 'X-CSRF-TOKEN': token },
+                        data: payload,
+                        success: () => resolve(true),
+                        error: () => {
+                            remaining.push(item);
+                            resolve(false);
+                        }
+                    });
+                });
+            });
+
+            Promise.all(requests).then(() => {
+                try {
+                    if (remaining.length > 0) {
+                        localStorage.setItem('lazyeye_offline_queue', JSON.stringify(remaining));
+                    } else {
+                        localStorage.removeItem('lazyeye_offline_queue');
+                    }
+                } catch (e) {}
+                this.fetchUserData();
+            });
+        } catch (e) {}
     };
 
     playGoalCelebrationFanfare = () => {
@@ -198,72 +246,61 @@ export default class UserDashboard extends React.Component {
         const targetSeconds = (parseInt(this.state.data?.user_playing_time, 10) || 20) * 60;
         const crossedGoal = (prevCompleted < targetSeconds && newCompleted >= targetSeconds);
 
+        const payload = {
+            id: this.state.id,
+            score: existingRecords,
+            string_score: stringScore,
+            game_name: gameName,
+            game_score: result.score || 0,
+            duration: result.durationSeconds || 0
+        };
+
+        const showSessionFeedback = (title) => {
+            if (crossedGoal) {
+                this.playGoalCelebrationFanfare();
+                this.setState({
+                    showGoalCelebration: true,
+                    celebrationData: {
+                        gameName: gameName,
+                        sessionScore: result.score || 0,
+                        sessionDuration: result.elapsedFormatted || '00:01',
+                        targetMinutes: Math.round(targetSeconds / 60),
+                        totalCompletedMinutes: Math.round(newCompleted / 60)
+                    }
+                });
+            } else if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: title,
+                    html: `You completed <strong>${result.elapsedFormatted || '00:01'}</strong> in <strong>${gameName}</strong>.<br><br><span class="badge bg-primary fs-6" style="padding: 6px 16px; border-radius: 9999px; background: rgba(16, 185, 129, 0.2); color: #10b981; font-weight: 700;">+${result.score || 0} pts</span>`,
+                    icon: 'success',
+                    confirmButtonText: 'Great, Continue',
+                    allowOutsideClick: true
+                }).then(() => {
+                    document.querySelectorAll('.swal2-container').forEach(el => el.remove());
+                    document.body.classList.remove('swal2-shown', 'swal2-height-auto');
+                });
+            }
+        };
+
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            this.enqueueOfflineRecord(payload);
+            showSessionFeedback('Saved Locally (Offline)');
+            return;
+        }
+
         $.ajax({
             url: "/SaveGameRecords",
             type: "post",
             headers: { 'X-CSRF-TOKEN': token },
-            data: {
-                id: this.state.id,
-                score: existingRecords,
-                string_score: stringScore,
-                game_name: gameName,
-                game_score: result.score || 0,
-                duration: result.durationSeconds || 0
-            },
-            success: (data) => {
+            data: payload,
+            success: () => {
                 this.fetchUserData();
-
-                if (crossedGoal) {
-                    this.playGoalCelebrationFanfare();
-                    this.setState({
-                        showGoalCelebration: true,
-                        celebrationData: {
-                            gameName: gameName,
-                            sessionScore: result.score || 0,
-                            sessionDuration: result.elapsedFormatted || '00:01',
-                            targetMinutes: Math.round(targetSeconds / 60),
-                            totalCompletedMinutes: Math.round(newCompleted / 60)
-                        }
-                    });
-                } else if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        title: 'Therapy Session Logged!',
-                        html: `You completed <strong>${result.elapsedFormatted || '00:01'}</strong> in <strong>${gameName}</strong>.<br><br><span class="badge bg-primary fs-6" style="padding: 6px 16px; border-radius: 9999px; background: rgba(16, 185, 129, 0.2); color: #10b981; font-weight: 700;">+${result.score || 0} pts</span>`,
-                        icon: 'success',
-                        confirmButtonText: 'Great, Continue',
-                        allowOutsideClick: true
-                    }).then(() => {
-                        document.querySelectorAll('.swal2-container').forEach(el => el.remove());
-                        document.body.classList.remove('swal2-shown', 'swal2-height-auto');
-                    });
-                }
+                showSessionFeedback('Therapy Session Logged!');
             },
             error: () => {
+                this.enqueueOfflineRecord(payload);
                 this.fetchUserData();
-                if (crossedGoal) {
-                    this.playGoalCelebrationFanfare();
-                    this.setState({
-                        showGoalCelebration: true,
-                        celebrationData: {
-                            gameName: gameName,
-                            sessionScore: result.score || 0,
-                            sessionDuration: result.elapsedFormatted || '00:01',
-                            targetMinutes: Math.round(targetSeconds / 60),
-                            totalCompletedMinutes: Math.round(newCompleted / 60)
-                        }
-                    });
-                } else if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        title: 'Session Recorded!',
-                        html: `You completed <strong>${result.elapsedFormatted || '00:01'}</strong> in <strong>${gameName}</strong>.<br><br><span class="badge bg-primary fs-6" style="padding: 6px 16px; border-radius: 9999px; background: rgba(16, 185, 129, 0.2); color: #10b981; font-weight: 700;">+${result.score || 0} pts</span>`,
-                        icon: 'success',
-                        confirmButtonText: 'Great, Continue',
-                        allowOutsideClick: true
-                    }).then(() => {
-                        document.querySelectorAll('.swal2-container').forEach(el => el.remove());
-                        document.body.classList.remove('swal2-shown', 'swal2-height-auto');
-                    });
-                }
+                showSessionFeedback('Saved Locally (Queued for Sync)');
             }
         });
     };
@@ -338,6 +375,9 @@ export default class UserDashboard extends React.Component {
 
     componentDidMount() {
         this.fetchUserData();
+        if (typeof navigator !== 'undefined' && navigator.onLine) {
+            this.flushOfflineQueue();
+        }
         window.addEventListener('lazyeye:game-completed', this.fetchUserData);
         window.addEventListener('lazyeye:profile-updated', this.handleProfileUpdated);
         window.addEventListener('online', this.handleOnlineStatus);
