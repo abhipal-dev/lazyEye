@@ -400,6 +400,17 @@
     function respawnApple() {
       const cols = Math.floor(canvas.width / grid);
       const rows = Math.floor(canvas.height / grid);
+      const maxAttempts = 50;
+      for (let i = 0; i < maxAttempts; i++) {
+        const candidateX = getRandomInt(1, cols - 1) * grid;
+        const candidateY = getRandomInt(1, rows - 1) * grid;
+        const onSnake = snake.cells.some(c => c.x === candidateX && c.y === candidateY);
+        if (!onSnake) {
+          apple.x = candidateX;
+          apple.y = candidateY;
+          return;
+        }
+      }
       apple.x = getRandomInt(1, cols - 1) * grid;
       apple.y = getRandomInt(1, rows - 1) * grid;
     }
@@ -516,17 +527,17 @@
     }
 
     // Direction input handlers
-    function turnUp() { sound.turn();
-      if (snake.dy === 0) { nextDx = 0; nextDy = -grid; }
+    function turnUp() {
+      if (snake.dy === 0 && nextDy !== -grid) { nextDx = 0; nextDy = -grid; sound.turn(); }
     }
-    function turnDown() { sound.turn();
-      if (snake.dy === 0) { nextDx = 0; nextDy = grid; }
+    function turnDown() {
+      if (snake.dy === 0 && nextDy !== grid) { nextDx = 0; nextDy = grid; sound.turn(); }
     }
-    function turnLeft() { sound.turn();
-      if (snake.dx === 0) { nextDx = -grid; nextDy = 0; }
+    function turnLeft() {
+      if (snake.dx === 0 && nextDx !== -grid) { nextDx = -grid; nextDy = 0; sound.turn(); }
     }
-    function turnRight() { sound.turn();
-      if (snake.dx === 0) { nextDx = grid; nextDy = 0; }
+    function turnRight() {
+      if (snake.dx === 0 && nextDx !== grid) { nextDx = grid; nextDy = 0; sound.turn(); }
     }
 
     // Keyboard events
@@ -660,6 +671,8 @@
       updateColors(leftColor, rightColor);
       requestAnimationFrame(loop);
 
+      sound.updateBtn();
+      document.getElementById('snakeAudioToggleBtn')?.addEventListener('click', () => sound.toggle());
       document.getElementById('finishSnakeBtn')?.addEventListener('click', reportSession);
     });
   </script>
