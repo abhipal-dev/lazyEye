@@ -630,6 +630,9 @@
     });
 
     // Parent postMessage Communication
+    let hasPostedStart = false;
+    let sessionTimerId = null;
+
     window.addEventListener('message', function(event) {
       if (!event.data) return;
       if (event.data.paused !== undefined) {
@@ -639,19 +642,29 @@
         updateColors(event.data.leftColor, event.data.rightColor);
       }
 
-      window.parent.postMessage("Game Started", "*");
+      if (!hasPostedStart) {
+        hasPostedStart = true;
+        window.parent.postMessage("Game Started", "*");
+      }
 
-      const sessionDuration = (event.data.time && !isNaN(event.data.time) && event.data.time > 10000)
-        ? event.data.time
-        : (20 * 60 * 1000);
+      if (sessionTimerId === null || (event.data.time && !isNaN(event.data.time) && event.data.time > 10000)) {
+        if (sessionTimerId !== null) clearTimeout(sessionTimerId);
+        const sessionDuration = (event.data.time && !isNaN(event.data.time) && event.data.time > 10000)
+          ? Number(event.data.time)
+          : (20 * 60 * 1000);
 
-      setTimeout(function() {
-        reportSession();
-        console.log('Game ended by Game js timer');
-      }, sessionDuration);
+        sessionTimerId = setTimeout(function() {
+          reportSession();
+          console.log('Game ended by Game js timer');
+        }, sessionDuration);
+      }
     });
 
     function reportSession() {
+      if (sessionTimerId !== null) {
+        clearTimeout(sessionTimerId);
+        sessionTimerId = null;
+      }
       const message = { msg: 'Game Ended', game: 'Snake', score: score };
       window.parent.postMessage(message, "*");
     }
