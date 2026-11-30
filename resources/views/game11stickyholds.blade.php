@@ -168,20 +168,26 @@ $(window).focus();
 
 });
 
+var hasPostedStart = false;
+var sessionTimerId = null;
+
 window.addEventListener('message', function(event) {
-console.log("mESSAGE RECEIVED"); 
-console.log(event.data.msg);
-console.log(event.data.leftColor);
-console.log(event.data.rightColor);
-leftColor =  event.data.leftColor;
-rightColor =  event.data.rightColor;
+if (!event.data) return;
+if (event.data.leftColor) leftColor = event.data.leftColor;
+if (event.data.rightColor) rightColor = event.data.rightColor;
+if (!hasPostedStart) {
+hasPostedStart = true;
 window.parent.postMessage("Game Started", "*");
-var sessionDuration = (event.data.time && !isNaN(event.data.time) && event.data.time > 10000) ? event.data.time : (20 * 60 * 1000);
-setTimeout(function() {
-                    message={msg:'Game Ended',game:"Sticky Holds",score:score}
+}
+if (sessionTimerId === null || (event.data.time && !isNaN(event.data.time) && event.data.time > 10000)) {
+if (sessionTimerId !== null) clearTimeout(sessionTimerId);
+var sessionDuration = (event.data.time && !isNaN(event.data.time) && event.data.time > 10000) ? Number(event.data.time) : (20 * 60 * 1000);
+sessionTimerId = setTimeout(function() {
+                    var message={msg:'Game Ended',game:"Sticky Holds",score:score}
                     window.parent.postMessage(message, "*");
                     console.log('Game ended by Game js')
                 }, sessionDuration);
+}
 });
 
 

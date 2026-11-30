@@ -352,21 +352,32 @@ a {
   }
 
   $(document).ready(function(){
+    var hasPostedStart = false;
+    var sessionTimerId = null;
+
     window.addEventListener('message', function(event) {
       if (!event.data) return;
-      leftContrast = +event.data.leftContrast || 255;
-      rightContrast = +(event.data.rightContrast || event.data.leftContrast) || 255;
+      if (event.data.leftContrast) leftContrast = +event.data.leftContrast;
+      if (event.data.rightContrast || event.data.leftContrast) {
+        rightContrast = +(event.data.rightContrast || event.data.leftContrast);
+      }
       if (event.data.leftColorName) leftColorName = event.data.leftColorName;
       if (event.data.rightColorName) rightColorName = event.data.rightColorName;
       applyMenjaColors();
 
-      window.parent.postMessage("Game Started", "*");
-      var sessionDuration = (event.data.time && !isNaN(event.data.time) && event.data.time > 10000) ? event.data.time : (20 * 60 * 1000);
-      setTimeout(function(){
-        console.log("Page is redirecting to Games"); 
-        message = { msg: "Game Ended", game: "Menja", score: score }; 
-        window.parent.postMessage(message, "*");
-      }, sessionDuration);
+      if (!hasPostedStart) {
+        hasPostedStart = true;
+        window.parent.postMessage("Game Started", "*");
+      }
+      if (sessionTimerId === null || (event.data.time && !isNaN(event.data.time) && event.data.time > 10000)) {
+        if (sessionTimerId !== null) clearTimeout(sessionTimerId);
+        var sessionDuration = (event.data.time && !isNaN(event.data.time) && event.data.time > 10000) ? Number(event.data.time) : (20 * 60 * 1000);
+        sessionTimerId = setTimeout(function(){
+          console.log("Page is redirecting to Games"); 
+          var message = { msg: "Game Ended", game: "Menja", score: score }; 
+          window.parent.postMessage(message, "*");
+        }, sessionDuration);
+      }
     });
   });
 
