@@ -564,32 +564,6 @@
     }
     updateKeysVisibility();
 
-    // Direct touch swipe gestures on the canvas
-    let touchStartX = 0;
-    let touchStartY = 0;
-    canvas.addEventListener('touchstart', function(e) {
-      if (e.touches && e.touches.length > 0) {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-
-    canvas.addEventListener('touchend', function(e) {
-      if (e.changedTouches && e.changedTouches.length > 0) {
-        let dx = e.changedTouches[0].clientX - touchStartX;
-        let dy = e.changedTouches[0].clientY - touchStartY;
-        if (Math.abs(dx) > 25 || Math.abs(dy) > 25) {
-          if (Math.abs(dx) > Math.abs(dy)) {
-            if (dx > 0) turnRight();
-            else turnLeft();
-          } else {
-            if (dy > 0) turnDown();
-            else turnUp();
-          }
-        }
-      }
-    }, { passive: true });
-
     if (keysBtn) {
       keysBtn.addEventListener('click', () => {
         showKeys = !showKeys;
@@ -602,10 +576,9 @@
     let touchStartY = 0;
     let isSwiping = false;
 
-    const touchArea = document.querySelector('.arena-container') || canvas;
-
     window.addEventListener('touchstart', function(e) {
       if (e.target.closest('.mobile-dpad') || e.target.closest('button')) return;
+      if (!e.touches || e.touches.length === 0) return;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
       isSwiping = true;
@@ -613,7 +586,9 @@
 
     window.addEventListener('touchmove', function(e) {
       if (!isSwiping || e.target.closest('.mobile-dpad') || e.target.closest('button')) return;
-      
+      if (!e.touches || e.touches.length === 0) return;
+      e.preventDefault();
+
       const currentX = e.touches[0].clientX;
       const currentY = e.touches[0].clientY;
       const dx = currentX - touchStartX;
