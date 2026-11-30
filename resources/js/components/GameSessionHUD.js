@@ -35,6 +35,8 @@ export default class GameSessionHUD extends React.Component {
         };
 
         this.timer = null;
+        this.initialCalTimer = null;
+        this.calibrationSyncedForStart = false;
         this.touchStartX = null;
         this.touchStartY = null;
         this.containerRef = React.createRef();
@@ -160,11 +162,15 @@ export default class GameSessionHUD extends React.Component {
 
         // Default to upright orientation (only rotate if user explicitly taps Rotate in Menu)
         this.setState({ isRotated: false });
-        setTimeout(() => this.postCalibrationToIframe(), 300);
+        this.initialCalTimer = setTimeout(() => this.postCalibrationToIframe(), 300);
     }
 
     componentWillUnmount() {
         this.stopTimer();
+        if (this.initialCalTimer) {
+            clearTimeout(this.initialCalTimer);
+            this.initialCalTimer = null;
+        }
         window.removeEventListener('message', this.handleIframeMessage);
     }
 
@@ -199,6 +205,7 @@ export default class GameSessionHUD extends React.Component {
     };
 
     handleIframeLoad = () => {
+        this.calibrationSyncedForStart = false;
         this.postCalibrationToIframe();
     };
 
@@ -277,9 +284,12 @@ export default class GameSessionHUD extends React.Component {
     handleIframeMessage = (event) => {
         if (!event.data) return;
 
-        // Synchronize chromatic calibration when child game begins
+        // Synchronize chromatic calibration once when child game begins
         if (event.data === 'Game Started' || event.data?.msg === 'Game Started') {
-            this.postCalibrationToIframe();
+            if (!this.calibrationSyncedForStart) {
+                this.calibrationSyncedForStart = true;
+                this.postCalibrationToIframe();
+            }
         }
 
         // Listen for live score updates from game engine
