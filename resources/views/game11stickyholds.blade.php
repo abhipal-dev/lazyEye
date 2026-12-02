@@ -11,6 +11,7 @@
 <body>
 <div class="container">
 <div id="score"></div>
+<div id="best-score">Best: 0</div>
 <canvas id="game" width="375" height="375"></canvas>
 <div id="introduction">Hold down touch or mouse to stretch stick</div>
 <div id="perfect">DOUBLE SCORE</div>
@@ -54,6 +55,16 @@ right: 20px;
 font-size: 2em;
 font-weight: 900;
 color: #0f172a;
+z-index: 20;
+}
+
+#best-score {
+position: absolute;
+top: 58px;
+right: 20px;
+font-size: 0.85em;
+font-weight: 700;
+color: #334155;
 z-index: 20;
 }
 
@@ -225,7 +236,11 @@ let platforms = [];
 let sticks = [];
 let trees = [];
 
-// Todo: Save high score to localStorage (?)
+const BEST_SCORE_KEY = "lazyeye_stickyholds_best";
+let bestScore = 0;
+try {
+bestScore = Number(localStorage.getItem(BEST_SCORE_KEY)) || 0;
+} catch (e) {}
 
 let score = 0;
 
@@ -266,6 +281,8 @@ const introductionElement = document.getElementById("introduction");
 const perfectElement = document.getElementById("perfect");
 const restartButton = document.getElementById("restart");
 const scoreElement = document.getElementById("score");
+const bestScoreElement = document.getElementById("best-score");
+if (bestScoreElement) bestScoreElement.innerText = "Best: " + bestScore;
 
 // Initialize layout
 resetGame();
@@ -423,6 +440,11 @@ if (nextPlatform) {
 score += perfectHit ? 2 : 1;
 window.score = score;
 scoreElement.innerText = score;
+if (score > bestScore) {
+bestScore = score;
+if (bestScoreElement) bestScoreElement.innerText = "Best: " + bestScore;
+try { localStorage.setItem(BEST_SCORE_KEY, String(bestScore)); } catch (e) {}
+}
 try { window.parent.postMessage({ score: score }, '*'); } catch (e) {}
 
 if (perfectHit) {
