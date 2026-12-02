@@ -131,15 +131,30 @@
         console.log("GAme 2 ->width : "+w+" | "+"Height : "+h);
 		$('div#mygame').height(h-20);
         $('div#mygame').width(w-20);
+        let hasPostedStart = false;
+        let sessionTimerId = null;
         window.addEventListener('message', function(event) {
-                 window.parent.postMessage('Game Started', "*");
-                 console.log(event.data.msg);    
-         });
-        setTimeout(function() {
-			let score = +($('h1.player_1_score').text())+(+$('h1.player_2_score').text());
-            message={msg:'Game Ended',score:score}
-            window.parent.postMessage(message, "*");
-            console.log('Game ended by Game js')
+            if (!event.data) return;
+            if (!hasPostedStart) {
+                hasPostedStart = true;
+                window.parent.postMessage('Game Started', "*");
+            }
+            if (sessionTimerId === null || (event.data.time && !isNaN(event.data.time) && event.data.time > 10000)) {
+                if (sessionTimerId !== null) clearTimeout(sessionTimerId);
+                const sessionDuration = (event.data.time && !isNaN(event.data.time) && event.data.time > 10000)
+                    ? Number(event.data.time)
+                    : 300000;
+                sessionTimerId = setTimeout(function() {
+                    let score = +($('h1.player_1_score').text()) + (+$('h1.player_2_score').text());
+                    const endMessage = { msg: 'Game Ended', score: score };
+                    window.parent.postMessage(endMessage, "*");
+                }, sessionDuration);
+            }
+        });
+        sessionTimerId = setTimeout(function() {
+            let score = +($('h1.player_1_score').text()) + (+$('h1.player_2_score').text());
+            const endMessage = { msg: 'Game Ended', score: score };
+            window.parent.postMessage(endMessage, "*");
         }, 300000);
 });
 

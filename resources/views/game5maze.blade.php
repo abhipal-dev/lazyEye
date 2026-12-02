@@ -339,33 +339,16 @@
           var elem = document.getElementById("center");
           $( document ).ready(function() { 
               var leftColor = '', rightColor = '';
-              console.log("Ready")      
               let w = window.innerWidth;    //window width
               let h = window.innerHeight;   //window height
               let gh = $("#game").height()  //game height
               let gw = $("#game").width()   //game width
-              console.log("width : "+w+" | "+"Height : "+h);
-              console.log("Game Width : "+gw+"  |  Game Height : "+gh)
-              let zoomvalue =  1;
-              if((+h) >= (+w)){
-                  console.log("height is greater")
-                  zoomvalue = w/gw-0.25;
-              console.log(w+' "/ '+gw+" = "+zoomvalue)
-
+              let zoomvalue = 1;
+              if ((+h) >= (+w)) {
+                  zoomvalue = w / gw - 0.25;
+              } else {
+                  zoomvalue = h / gh - 0.25;
               }
-              else if( (+h) <= (+w)){
-                  console.log("width is greater")
-                  zoomvalue = h/gh-0.25;
-              console.log(h+' "/ '+gh+" = "+zoomvalue)
-
-              }
-              else{
-                  console.log("Equal")
-                  zoomvalue = h/gh-0.25;
-                  console.log(h+' "/ '+gh+" = "+zoomvalue)
-              }
-            
-              console.log("zoom value : "+zoomvalue)
 
               $("#game").css({
                 '-moz-transform'    : 'scale(' + zoomvalue + ')',
@@ -374,25 +357,36 @@
                 'transform'         : 'scale(' + zoomvalue + ')',
                 '-webkit-transform' : 'scale(' + zoomvalue + ')'
               });
+              let hasPostedStart = false;
+              let sessionTimerId = null;
               window.addEventListener('message', function(event) {
-                      window.parent.postMessage('Game Started', "*");
-                      let ele = document.querySelector(':root');
-                      console.log(event.data.msg);
-                console.log(event.data.leftColor);
-                console.log(event.data.rightColor);
-                leftColor =  event.data.leftColor;
-                rightColor =  event.data.rightColor; 
-                ele.style.setProperty('--wall-color', leftColor);
-                ele.style.setProperty('--joystick-color', rightColor);
-                ele.style.setProperty('--joystick-head-color', leftColor);
-                ele.style.setProperty('--ball-color', rightColor);
+                if (!event.data) return;
+                let ele = document.querySelector(':root');
+                if (event.data.leftColor) leftColor = event.data.leftColor;
+                if (event.data.rightColor) rightColor = event.data.rightColor;
+                if (leftColor) {
+                  ele.style.setProperty('--wall-color', leftColor);
+                  ele.style.setProperty('--joystick-head-color', leftColor);
+                }
+                if (rightColor) {
+                  ele.style.setProperty('--joystick-color', rightColor);
+                  ele.style.setProperty('--ball-color', rightColor);
+                }
                 ele.style.setProperty('--end-color', '#ffffff');
-                var sessionDuration = (event.data.time && !isNaN(event.data.time) && event.data.time > 10000) ? event.data.time : (20 * 60 * 1000);
-                setTimeout(function() {
-                  message={msg:'Game Ended',game:"Maze",score:'Completed'}
-                  window.parent.postMessage(message, "*");
-                  console.log('Game ended by Game js')
-              }, sessionDuration);
+
+                if (!hasPostedStart) {
+                  hasPostedStart = true;
+                  window.parent.postMessage('Game Started', "*");
+                }
+
+                if (sessionTimerId === null || (event.data.time && !isNaN(event.data.time) && event.data.time > 10000)) {
+                  if (sessionTimerId !== null) clearTimeout(sessionTimerId);
+                  var sessionDuration = (event.data.time && !isNaN(event.data.time) && event.data.time > 10000) ? Number(event.data.time) : (20 * 60 * 1000);
+                  sessionTimerId = setTimeout(function() {
+                    var message = { msg: 'Game Ended', game: "Maze", score: 'Completed' };
+                    window.parent.postMessage(message, "*");
+                  }, sessionDuration);
+                }
               });
              
       });
