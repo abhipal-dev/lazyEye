@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LazyEye — Dichoptic Vision Therapy Platform</title>
+  <meta
+    name="description"
+    content="Evidence-based red/cyan dichoptic video games that retrain the lazy eye in 20 minutes a day from home, supervised by optometrists."
+  />
+  <link rel="icon" type="image/svg+xml" href="./images/lazyeye-icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('lazyeye-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="LazyEye home">
+        <img src="./images/lazyeye-icon.svg" alt="LazyEye" width="32" height="32" />
+        <span>LazyEye</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#science">Clinical Science</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#games">Game Engines</a>
+        <a href="#portals">Portals</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          id="theme-toggle"
+          class="icon-btn"
+          type="button"
+          aria-label="Toggle light or dark theme"
+          title="Toggle theme"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a class="btn btn-secondary btn-sm hide-xs" data-portal-link="/Login_view" href="https://lazyeye.onrender.com/Login_view">
+          Sign In
+        </a>
+        <a class="btn btn-primary btn-sm" data-portal-link="/Register_view" href="https://lazyeye.onrender.com/Register_view">
+          Get Started
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="dot" aria-hidden="true"></span>
+            Digital Therapeutics &middot; Pediatric &amp; Adult Amblyopia
+          </div>
+          <h1>Evidence-based video games that retrain the lazy eye.</h1>
+          <p class="hero-desc">
+            LazyEye replaces uncomfortable eye patches with interactive dichoptic games. Wearing
+            standard red/cyan glasses, patients retrain both eyes to work together &mdash; in 20
+            minutes a day from home.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" data-portal-link="/Register_view" href="https://lazyeye.onrender.com/Register_view">
+              Start Free Therapy &rarr;
+            </a>
+            <a class="btn btn-secondary" data-portal-link="/Login_view?role=doctor" href="https://lazyeye.onrender.com/Login_view?role=doctor">
+              Doctor &amp; Clinic Portal
+            </a>
+            <a class="btn btn-ghost" href="#how-it-works">How It Works</a>
+          </div>
+          <ul class="trust-row">
+            <li>&#10003; Zero patching frustration</li>
+            <li>&#10003; Standard red/cyan glasses</li>
+            <li>&#10003; Audited doctor telemetry</li>
+          </ul>
+        </div>
+
+        <div class="hero-media">
+          <div class="media-card">
+            <img
+              src="./images/LazyEyeGirl.jpg"
+              alt="Young girl wearing red/cyan dichoptic therapy glasses"
+            />
+            <div class="media-caption">
+              <div class="caption-top">
+                <strong>Dichoptic Vision Training</strong>
+                <span class="pill-green">15&ndash;20 min / day</span>
+              </div>
+              <p>
+                Standard anaglyph glasses separate game stimuli between both eyes, actively
+                retraining binocular pathways through daily play.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-strip" aria-label="Platform highlights">
+      <div class="container stats-grid">
+        <div class="stat">
+          <strong>10+</strong>
+          <span>Dichoptic Game Engines</span>
+        </div>
+        <div class="stat">
+          <strong>20 min</strong>
+          <span>Daily Standard Dosage</span>
+        </div>
+        <div class="stat">
+          <strong>92.4%</strong>
+          <span>Protocol Adherence</span>
+        </div>
+        <div class="stat">
+          <strong>Cloud</strong>
+          <span>Clinic Telemetry Sync</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="science" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="chip">Clinical Foundations</span>
+          <h2>Why active dichoptic training beats passive patching</h2>
+          <p>
+            Modern neuro-ophthalmology research treats amblyopia as a binocular brain disorder, not
+            merely a single-eye issue.
+          </p>
+        </div>
+
+        <div class="two-col">
+          <article class="card">
+            <div class="card-tag-row">
+              <span class="badge badge-danger">Conventional Approach</span>
+              <h3>Monocular Occlusion (Patching)</h3>
+            </div>
+            <p class="card-intro">
+              Patching has been the default for generations, yet faces major compliance barriers and
+              frequent relapse:
+            </p>
+            <ul class="feature-list">
+              <li>
+                <span class="mark mark-no">&times;</span>
+                <div>
+                  <strong>Pediatric frustration</strong>
+                  <span>Kids resist wearing adhesive patches for 2&ndash;6 hours daily, lowering adherence.</span>
+                </div>
+              </li>
+              <li>
+                <span class="mark mark-no">&times;</span>
+                <div>
+                  <strong>Does not break cortical suppression</strong>
+                  <span>Because both eyes never work together, the brain often suppresses the weaker eye again once unpatched.</span>
+                </div>
+              </li>
+              <li>
+                <span class="mark mark-no">&times;</span>
+                <div>
+                  <strong>Limited 3D stereopsis recovery</strong>
+                  <span>Single-eye isolation cannot train binocular depth perception directly.</span>
+                </div>
+              </li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div class="card-tag-row">
+              <span class="badge badge-success">Modern Therapeutics</span>
+              <h3>Active Dichoptic Coordination</h3>
+            </div>
+            <p class="card-intro">
+              Both eyes stay open simultaneously. Adjusting contrast across red and cyan lenses
+              encourages visual cortex fusion:
+            </p>
+            <ul class="feature-list">
+              <li>
+                <span class="mark mark-yes">&#10003;</span>
+                <div>
+                  <strong>High daily engagement</strong>
+                  <span>Short, enjoyable 20-minute sessions fit easily into home routines without stigma.</span>
+                </div>
+              </li>
+              <li>
+                <span class="mark mark-yes">&#10003;</span>
+                <div>
+                  <strong>Active suppression relief</strong>
+                  <span>Lower contrast on the stronger eye balances both visual streams inside the game.</span>
+                </div>
+              </li>
+              <li>
+                <span class="mark mark-yes">&#10003;</span>
+                <div>
+                  <strong>True binocular coordination</strong>
+                  <span>Both eyes cooperate in real time to track moving targets and score points.</span>
+                </div>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="chip">Therapy Workflow</span>
+          <h2>The 3-step treatment protocol</h2>
+          <p>Simple, repeatable daily sessions built for patient independence and doctor review.</p>
+        </div>
+
+        <div class="three-col">
+          <article class="card step-card">
+            <span class="step-num">01</span>
+            <h3>Optical color separation</h3>
+            <p>
+              Patients wear standard red/cyan glasses (red over left, cyan over right) to divide
+              visual elements cleanly between eyes.
+            </p>
+          </article>
+          <article class="card step-card">
+            <span class="step-num">02</span>
+            <h3>Contrast calibration</h3>
+            <p>
+              In-app sliders dial back the fellow eye's contrast while keeping the amblyopic eye at
+              high contrast to relieve suppression.
+            </p>
+          </article>
+          <article class="card step-card">
+            <span class="step-num">03</span>
+            <h3>20-min daily session</h3>
+            <p>
+              Completed sessions, playtime, and game accuracy sync automatically into the clinic
+              portal for optometrist supervision.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="games" class="section">
+      <div class="container">
+        <div class="games-header">
+          <div>
+            <span class="chip">Therapeutics Catalog</span>
+            <h2>Interactive dichoptic game engines</h2>
+            <p class="muted">Engineered to train specific neuro-optometric visual pathways.</p>
+          </div>
+          <div class="filter-bar" role="group" aria-label="Filter games by focus">
+            <button type="button" class="filter-btn active" data-filter="all">All Engines</button>
+            <button type="button" class="filter-btn" data-filter="spatial">Spatial Fusion</button>
+            <button type="button" class="filter-btn" data-filter="tracking">Pursuit Tracking</button>
+            <button type="button" class="filter-btn" data-filter="fixation">Foveal Fixation</button>
+          </div>
+        </div>
+
+        <div class="games-grid" id="games-grid"></div>
+      </div>
+    </section>
+
+    <section id="portals" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="chip">Platform Ecosystem</span>
+          <h2>Built for patients &middot; supervised by optometrists</h2>
+          <p>
+            One coordinated platform connecting home therapy games with clinic-level progress
+            tracking.
+          </p>
+        </div>
+
+        <div class="two-col">
+          <article class="card">
+            <h3>Patient Home Portal</h3>
+            <p class="muted small-gap">Gamified daily therapy from any browser.</p>
+            <ul class="clean-list">
+              <li>&#10003; Instant access to calibrated dichoptic game engines</li>
+              <li>&#10003; Per-eye chromatic calibration with automatic saving</li>
+              <li>&#10003; Daily countdown timer and session streak tracking</li>
+              <li>&#10003; Visual acuity self-assessment modules</li>
+            </ul>
+            <a class="btn btn-primary btn-sm" data-portal-link="/Register_view" href="https://lazyeye.onrender.com/Register_view">
+              Create Patient Account &rarr;
+            </a>
+          </article>
+
+          <article class="card">
+            <h3>Doctor &amp; Clinic Portal</h3>
+            <p class="muted small-gap">Cohort adherence monitoring and prescribing.</p>
+            <ul class="clean-list">
+              <li>&#10003; Monitor assigned patients and adherence rates</li>
+              <li>&#10003; Weekly volume charts and game-level telemetry</li>
+              <li>&#10003; Log consultations, diagnoses, and contrast settings</li>
+              <li>&#10003; Role-based access for optometrists and staff</li>
+            </ul>
+            <a class="btn btn-secondary btn-sm" data-portal-link="/Login_view?role=doctor" href="https://lazyeye.onrender.com/Login_view?role=doctor">
+              Access Doctor Console &rarr;
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <h2>Ready to start dichoptic vision therapy?</h2>
+          <p>
+            Enroll as a new patient or open the clinical portal to explore the live platform.
+          </p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" data-portal-link="/Register_view" href="https://lazyeye.onrender.com/Register_view">
+              Enroll as New Patient
+            </a>
+            <a class="btn btn-secondary" data-portal-link="/Login_view" href="https://lazyeye.onrender.com/Login_view">
+              Patient &amp; Doctor Sign In
+            </a>
+          </div>
+          <p class="server-note" id="server-note" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand">
+          <img src="./images/lazyeye-icon.svg" alt="LazyEye" width="30" height="30" />
+          <span>LazyEye</span>
+        </div>
+        <p>
+          Web-based dichoptic vision therapy platform for amblyopia rehabilitation, connecting daily
+          home games with clinic supervision.
+        </p>
+        <p class="contact-line">
+          Contact: <a href="mailto:abhipal85350@gmail.com">abhipal85350@gmail.com</a> &middot;
+          <a href="tel:+919870962636">+91 9870962636</a>
+        </p>
+      </div>
+
+      <div>
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="#top">Overview</a></li>
+          <li><a href="#science">Clinical Science</a></li>
+          <li><a href="#how-it-works">Therapy Protocol</a></li>
+          <li><a href="#games">Game Engines</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Portals</h4>
+        <ul>
+          <li><a data-portal-link="/Login_view" href="https://lazyeye.onrender.com/Login_view">Patient Login</a></li>
+          <li><a data-portal-link="/Register_view" href="https://lazyeye.onrender.com/Register_view">New Registration</a></li>
+          <li><a data-portal-link="/user" href="https://lazyeye.onrender.com/user">Games Panel</a></li>
+          <li><a data-portal-link="/Login_view?role=doctor" href="https://lazyeye.onrender.com/Login_view?role=doctor">Doctor Portal</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; <span id="year"></span> LazyEye Vision Therapy. All rights reserved.</span>
+      <span id="status-badge" class="status-badge">
+        <span class="status-dot"></span>
+        <span id="status-text">Checking portal…</span>
+      </span>
+    </div>
+  </footer>
+
+  <!-- Branded transition dialog only shown if a visitor clicks a portal link while Render is waking -->
+  <dialog id="wakeup-dialog" class="wakeup-dialog" aria-labelledby="wakeup-title">
+    <div class="wakeup-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <h3 id="wakeup-title">Opening LazyEye Portal</h3>
+      <p id="wakeup-desc">
+        Connecting to the therapy server. First startup can take up to 30 seconds &mdash; you will
+        be redirected automatically.
+      </p>
+      <div class="wakeup-actions">
+        <a id="wakeup-direct" class="btn btn-primary btn-sm" href="https://lazyeye.onrender.com/Login_view">
+          Open directly anyway
+        </a>
+        <button id="wakeup-cancel" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="./app.js"></script>
+</body>
+</html>
